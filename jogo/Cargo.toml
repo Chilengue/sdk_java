@@ -1,0 +1,9 @@
+[package]
+name = "jogo"
+version = "0.1.0"
+edition = "2021"
+description = "Cobra: jogo da cobrinha no terminal, sem dependencias externas"
+
+[[bin]]
+name = "cobra"
+path = "src/main.rs"

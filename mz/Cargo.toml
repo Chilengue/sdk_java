@@ -1,0 +1,9 @@
+[package]
+name = "mz"
+version = "0.1.0"
+edition = "2021"
+description = "Linguagem MZ: tipagem estatica, compilador para bytecode e maquina virtual leve, escrita em Rust"
+
+[[bin]]
+name = "mz"
+path = "src/main.rs"

@@ -1,0 +1,53 @@
+{
+  "Função main": {
+    "prefix": "main",
+    "body": ["fn main() {", "\t$0", "}"],
+    "description": "Ponto de entrada do programa"
+  },
+  "Função": {
+    "prefix": "fn",
+    "body": ["fn ${1:nome}(${2:x}: ${3:int}) -> ${4:int} {", "\t$0", "}"],
+    "description": "Nova função"
+  },
+  "Função nativa (Rust)": {
+    "prefix": "extern",
+    "body": ["extern fn ${1:nome}(${2:x}: ${3:int}) -> ${4:int};"],
+    "description": "Função implementada em nativo.rs"
+  },
+  "Variável": {
+    "prefix": "let",
+    "body": ["let ${1:nome} = ${2:valor};"]
+  },
+  "Variável mutável": {
+    "prefix": "letm",
+    "body": ["let mut ${1:nome} = ${2:valor};"]
+  },
+  "Se": {
+    "prefix": "if",
+    "body": ["if ${1:condicao} {", "\t$0", "}"]
+  },
+  "Se / senão": {
+    "prefix": "ife",
+    "body": ["if ${1:condicao} {", "\t$2", "} else {", "\t$0", "}"]
+  },
+  "Para (intervalo)": {
+    "prefix": "for",
+    "body": ["for ${1:i} in ${2:0}..${3:10} {", "\t$0", "}"]
+  },
+  "Para cada elemento": {
+    "prefix": "foreach",
+    "body": ["for ${1:i} in 0..len(${2:lista}) {", "\tlet ${3:x} = ${2:lista}[${1:i}];", "\t$0", "}"]
+  },
+  "Enquanto": {
+    "prefix": "while",
+    "body": ["while ${1:condicao} {", "\t$0", "}"]
+  },
+  "Escrever": {
+    "prefix": "print",
+    "body": ["print(${1:\"texto\"});"]
+  },
+  "Array vazio": {
+    "prefix": "arr",
+    "body": ["let ${1:lista}: [${2:int}] = [];"]
+  }
+}

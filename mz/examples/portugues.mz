@@ -1,0 +1,23 @@
+// MZ aceita palavras-chave em português
+funcao fatorial(n: inteiro) -> inteiro {
+    se n <= 1 {
+        retorna 1;
+    }
+    retorna n * fatorial(n - 1);
+}
+
+funcao main() {
+    para i em 1..11 {
+        escreve(texto(i) + "! =", fatorial(i));
+    }
+    seja mut contador = 3;
+    enquanto contador > 0 {
+        escreve("contagem:", contador);
+        contador -= 1;
+    }
+    se verdadeiro && !falso {
+        escreve("fim");
+    } senao {
+        escreve("impossível");
+    }
+}

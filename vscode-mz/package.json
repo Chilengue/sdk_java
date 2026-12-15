@@ -1,0 +1,108 @@
+{
+  "name": "mz-lang",
+  "displayName": "MZ",
+  "description": "Linguagem MZ: cores, erros no editor, snippets e botão para executar",
+  "version": "0.1.0",
+  "publisher": "mz-lang",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:mz",
+    "workspaceContains:**/mz.toml"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "mz",
+        "aliases": ["MZ", "mz"],
+        "extensions": [".mz"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "mz",
+        "scopeName": "source.mz",
+        "path": "./syntaxes/mz.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "mz",
+        "path": "./snippets/mz.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "mz.executar",
+        "title": "MZ: Executar",
+        "icon": "$(play)"
+      },
+      {
+        "command": "mz.executarNativo",
+        "title": "MZ: Executar nativo (velocidade de Rust)",
+        "icon": "$(rocket)"
+      },
+      {
+        "command": "mz.compilar",
+        "title": "MZ: Gerar executável nativo"
+      },
+      {
+        "command": "mz.verRust",
+        "title": "MZ: Ver código Rust gerado"
+      },
+      {
+        "command": "mz.novoProjeto",
+        "title": "MZ: Novo projeto"
+      }
+    ],
+    "menus": {
+      "editor/title/run": [
+        {
+          "command": "mz.executar",
+          "when": "resourceLangId == mz",
+          "group": "navigation@1"
+        },
+        {
+          "command": "mz.executarNativo",
+          "when": "resourceLangId == mz",
+          "group": "navigation@2"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "mz.executar",
+        "key": "ctrl+f5",
+        "when": "editorLangId == mz"
+      },
+      {
+        "command": "mz.executarNativo",
+        "key": "ctrl+shift+f5",
+        "when": "editorLangId == mz"
+      }
+    ],
+    "configuration": {
+      "title": "MZ",
+      "properties": {
+        "mz.caminho": {
+          "type": "string",
+          "default": "",
+          "description": "Caminho do executável mz. Vazio = procurar em %USERPROFILE%\\.mz\\bin e no PATH."
+        },
+        "mz.verificarAoGuardar": {
+          "type": "boolean",
+          "default": true,
+          "description": "Verificar erros de sintaxe e de tipos ao abrir e guardar ficheiros .mz"
+        }
+      }
+    }
+  }
+}

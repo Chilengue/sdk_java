@@ -1,0 +1,16 @@
+// Recursão e medição de tempo
+fn fib(n: int) -> int {
+    if n < 2 {
+        return n;
+    }
+    return fib(n - 1) + fib(n - 2);
+}
+
+fn main() {
+    let inicio = clock();
+    for i in 0..15 {
+        print("fib(" + str(i) + ") =", fib(i));
+    }
+    print("fib(30) =", fib(30));
+    print("tempo:", clock() - inicio, "ms");
+}

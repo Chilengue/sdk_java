@@ -1,0 +1,96 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "MZ",
+  "scopeName": "source.mz",
+  "patterns": [
+    { "include": "#comentarios" },
+    { "include": "#textos" },
+    { "include": "#numeros" },
+    { "include": "#definicao" },
+    { "include": "#palavras" },
+    { "include": "#tipos" },
+    { "include": "#embutidas" },
+    { "include": "#chamadas" },
+    { "include": "#operadores" }
+  ],
+  "repository": {
+    "comentarios": {
+      "patterns": [
+        { "name": "comment.line.double-slash.mz", "match": "//.*$" },
+        { "name": "comment.block.mz", "begin": "/\\*", "end": "\\*/" }
+      ]
+    },
+    "textos": {
+      "name": "string.quoted.double.mz",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        { "name": "constant.character.escape.mz", "match": "\\\\[ntr0e\\\\\"]" },
+        { "name": "invalid.illegal.escape.mz", "match": "\\\\." }
+      ]
+    },
+    "numeros": {
+      "patterns": [
+        { "name": "constant.numeric.float.mz", "match": "\\b\\d[\\d_]*\\.\\d[\\d_]*\\b" },
+        { "name": "constant.numeric.integer.mz", "match": "\\b\\d[\\d_]*\\b" }
+      ]
+    },
+    "definicao": {
+      "match": "\\b(extern|externo)?\\s*\\b(fn|funcao|função)\\s+([\\p{L}_][\\p{L}\\p{N}_]*)",
+      "captures": {
+        "1": { "name": "storage.modifier.mz" },
+        "2": { "name": "storage.type.function.mz" },
+        "3": { "name": "entity.name.function.mz" }
+      }
+    },
+    "palavras": {
+      "patterns": [
+        {
+          "name": "keyword.control.mz",
+          "match": "(?<![\\p{L}\\p{N}_])(if|se|else|senao|senão|while|enquanto|for|para|in|em|return|retorna|break|pare|continue|continua)(?![\\p{L}\\p{N}_])"
+        },
+        {
+          "name": "storage.type.mz",
+          "match": "(?<![\\p{L}\\p{N}_])(let|seja|mut|extern|externo)(?![\\p{L}\\p{N}_])"
+        },
+        {
+          "name": "constant.language.mz",
+          "match": "(?<![\\p{L}\\p{N}_])(true|false|verdadeiro|falso)(?![\\p{L}\\p{N}_])"
+        }
+      ]
+    },
+    "tipos": {
+      "patterns": [
+        {
+          "match": "(:|->)\\s*(\\[*)\\s*(int|inteiro|float|real|bool|logico|lógico|str|texto|void|vazio)\\b",
+          "captures": {
+            "1": { "name": "punctuation.separator.mz" },
+            "3": { "name": "entity.name.type.mz" }
+          }
+        },
+        {
+          "match": "\\[\\s*(int|inteiro|float|real|bool|logico|lógico|str|texto|void|vazio)\\s*\\]",
+          "captures": { "1": { "name": "entity.name.type.mz" } }
+        }
+      ]
+    },
+    "embutidas": {
+      "name": "support.function.builtin.mz",
+      "match": "(?<![\\p{L}\\p{N}_])(print|escreve|str|texto|len|tamanho|push|adiciona|pop|remove|int|inteiro|float|real|input|leia|sqrt|raiz|rand|aleatorio|clock|relogio)(?=\\s*\\()"
+    },
+    "chamadas": {
+      "name": "entity.name.function.call.mz",
+      "match": "([\\p{L}_][\\p{L}\\p{N}_]*)(?=\\s*\\()"
+    },
+    "operadores": {
+      "patterns": [
+        { "name": "keyword.operator.comparison.mz", "match": "==|!=|<=|>=|<|>" },
+        { "name": "keyword.operator.logical.mz", "match": "&&|\\|\\||!" },
+        { "name": "keyword.operator.assignment.mz", "match": "\\+=|-=|\\*=|/=|=" },
+        { "name": "keyword.operator.arithmetic.mz", "match": "\\+|-|\\*|/|%" },
+        { "name": "keyword.operator.range.mz", "match": "\\.\\." },
+        { "name": "keyword.operator.arrow.mz", "match": "->" }
+      ]
+    }
+  }
+}

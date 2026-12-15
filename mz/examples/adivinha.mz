@@ -1,0 +1,23 @@
+// Jogo: adivinha o número (escrito em MZ)
+fn main() {
+    let segredo = rand(100) + 1;
+    let mut tentativas = 0;
+    print("Pensei num número de 1 a 100. Adivinha!");
+    while true {
+        let texto_lido = input("> ");
+        if len(texto_lido) == 0 {
+            print("Até logo! O número era", segredo);
+            return;
+        }
+        let palpite = int(texto_lido);
+        tentativas += 1;
+        if palpite < segredo {
+            print("Mais alto!");
+        } else if palpite > segredo {
+            print("Mais baixo!");
+        } else {
+            print("Acertaste em", tentativas, "tentativas!");
+            return;
+        }
+    }
+}

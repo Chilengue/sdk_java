@@ -1,0 +1,6 @@
+// Primeiro programa em MZ
+fn main() {
+    let nome = "Moçambique";          // tipo inferido: str
+    let ano: int = 2026;              // tipo explícito
+    print("Olá,", nome + "!", "Ano:", ano);
+}

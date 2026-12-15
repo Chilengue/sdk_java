@@ -1,0 +1,11 @@
+[workspace]
+members = ["mz", "jogo"]
+resolver = "2"
+
+# Binários pequenos e rápidos (baixo consumo de memória/disco)
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

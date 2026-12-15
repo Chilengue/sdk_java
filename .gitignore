@@ -1,0 +1,4 @@
+target/
+alvo/
+*.vsix
+*.exe

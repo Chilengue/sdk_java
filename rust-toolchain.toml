@@ -1,4 +1,0 @@
-# Usa a toolchain GNU (traz o seu próprio linker; não precisa do C++ do Visual Studio).
-# Se tiveres o workload "Desenvolvimento para desktop com C++" instalado, podes apagar este ficheiro.
-[toolchain]
-channel = "stable-x86_64-pc-windows-gnu"

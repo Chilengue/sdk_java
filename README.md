@@ -1,124 +1,14 @@
-# SDK da linguagem MZ + jogo Cobra
+<div align="center">
 
-**MZ** é uma linguagem pequena, feita em Rust, com:
+# MZ
 
-- **Tipagem estática e forte**: os erros de tipo são apanhados antes de o programa correr. `int + float` é erro; converte-se com `float(x)`.
-- **Dois modos de execução**:
-  - **VM** (`mz run prog.mz`): bytecode numa máquina virtual leve, com arranque instantâneo. Cada valor ocupa 16 bytes e não há garbage collector.
-  - **Nativo** (`--nativo`): o MZ é traduzido para Rust e compilado pelo `cargo`, com LTO. Fica **à velocidade do Rust**.
-- **Bibliotecas Rust**: `extern fn` chama funções escritas em Rust e pode usar qualquer crate do crates.io.
-- **Projetos** com `mz.toml`, **executáveis** independentes e **extensão para o VS Code**.
-- **Palavras-chave em inglês ou em português** (`fn`/`funcao`, `if`/`se`, `while`/`enquanto`…).
+**Uma linguagem de programação pequena, com tipagem estática, feita em Rust e com palavras-chave em português ou inglês.**
 
-## Instalar
+![feito em Rust](https://img.shields.io/badge/feito%20em-Rust-orange)
+![licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)
+![plataformas](https://img.shields.io/badge/plataformas-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)
 
-Precisa do Rust (https://rustup.rs).
-
-```powershell
-powershell -ExecutionPolicy Bypass -File install.ps1
-```
-
-O instalador:
-- compila e copia `mz.exe` e `cobra.exe` para `%USERPROFILE%\.mz\bin`;
-- acrescenta essa pasta ao PATH;
-- instala a extensão do VS Code.
-
-No fim, abre um terminal novo e recarrega o VS Code. Em Linux/macOS usa `sh install.sh`.
-
-## Como rodar
-
-### Um ficheiro
-
-```powershell
-mz run ola.mz                 # VM: arranca logo
-mz run ola.mz --nativo        # traduz para Rust e compila (a 1.ª vez demora alguns segundos)
-mz run ola.mz --rapido        # nativo sem verificar estouro de inteiros (igual a Rust release)
-mz build ola.mz --nativo      # gera ola.exe nativo
-mz check ola.mz               # só verifica erros
-mz rust ola.mz                # mostra o código Rust gerado
-```
-
-### Um projeto
-
-```powershell
-mz new meu_app
-cd meu_app
-mz run            # compila (nativo) e executa
-mz build          # gera meu_app.exe
-```
-
-```
-meu_app/
-  mz.toml          nome, opções e dependências Rust
-  src/main.mz      código MZ
-  src/nativo.rs    funções em Rust (extern fn)
-  alvo/            compilação (gerada automaticamente)
-```
-
-### No VS Code
-
-Ao abrir um ficheiro `.mz`, tens:
-- cores para a sintaxe;
-- erros sublinhados ao guardar;
-- os botões ▶ (VM, `Ctrl+F5`) e 🚀 (nativo, `Ctrl+Shift+F5`) no canto superior direito.
-
-Na paleta de comandos (`Ctrl+Shift+P`) há ainda: *MZ: Novo projeto*, *MZ: Ver código Rust gerado* e *MZ: Gerar executável nativo*.
-
-## Usar bibliotecas Rust
-
-1. Declara a crate no `mz.toml`, no mesmo formato do `Cargo.toml`:
-
-```toml
-[projeto]
-nome = "meu_app"
-principal = "src/main.mz"
-verificar_estouro = true     # false = velocidade máxima
-
-[dependencias]
-fastrand = "2"
-```
-
-2. Escreve a função em `src/nativo.rs`:
-
-```rust
-pub fn dado() -> i64 { fastrand::i64(1..=6) }
-pub fn maiusculas(s: &str) -> String { s.to_uppercase() }
-pub fn soma(xs: &[i64]) -> i64 { xs.iter().sum() }
-```
-
-3. Declara-a e usa-a no MZ:
-
-```rust
-extern fn dado() -> int;
-extern fn maiusculas(s: str) -> str;
-extern fn soma(xs: [int]) -> int;
-
-fn main() {
-    print(maiusculas("maputo"), dado());
-}
-```
-
-| MZ | Parâmetro em Rust | Retorno em Rust |
-|---|---|---|
-| `int` | `i64` | `i64` |
-| `float` | `f64` | `f64` |
-| `bool` | `bool` | `bool` |
-| `str` | `&str` | `String` |
-| `[int]` | `&[i64]` | `Vec<i64>` |
-
-Se faltar alguma função em `nativo.rs`, o `mz` mostra a assinatura exata que tens de escrever. As `extern fn` só funcionam no modo nativo.
-
-## Velocidade (fib(40), nesta máquina)
-
-| Modo | Tempo |
-|---|---|
-| MZ na VM | ~13 300 ms |
-| MZ `--nativo` (verifica estouro de inteiros) | ~535 ms |
-| Rust com `overflow-checks` | ~490 ms |
-| MZ `--rapido` | **~289 ms** |
-| Rust puro (release) | **~287 ms** |
-
-## A linguagem
+</div>
 
 ```rust
 fn fib(n: int) -> int {
@@ -126,46 +16,131 @@ fn fib(n: int) -> int {
     return fib(n - 1) + fib(n - 2);
 }
 
-fn main() {
-    let nome = "Maputo";               // tipo inferido (str)
-    let mut total: int = 0;            // 'mut' para poder alterar
-    for i in 0..10 { total += i; }
-    let xs: [int] = [];                // array vazio precisa de tipo
-    push(xs, fib(20));
-    print(nome, total, xs);
+funcao main() {                        // português ou inglês, à escolha
+    seja nome = "Maputo";              // tipo inferido: str
+    para i em 0..10 {
+        escreve(nome, i, fib(i));
+    }
 }
 ```
 
-**Tipos:** `int` (64 bits), `float`, `bool`, `str`, `[T]` (array), `void`.
+## Porquê MZ?
 
-**Funções embutidas:** `print`, `str`, `int`, `float`, `len`, `push`, `pop`, `input("pergunta")`, `sqrt`, `rand(n)`, `clock()` (milissegundos). Todas têm também nome em português: `escreve`, `texto`, `inteiro`, `real`, `tamanho`, `adiciona`, `remove`, `leia`, `raiz`, `aleatorio`, `relogio`.
+- **Tipagem estática e forte.** Os erros de tipo são detetados antes de o programa correr, com mensagens claras e a linha do erro.
+- **Dois modos de execução:**
+  - **Máquina virtual:** arranque instantâneo e pouca memória (16 bytes por valor, sem garbage collector).
+  - **Nativo:** o MZ é traduzido para Rust e compilado com LTO. Fica **à mesma velocidade do Rust**.
+- **Usa bibliotecas Rust.** Com `extern fn`, qualquer crate do crates.io fica disponível.
+- **Ferramentas completas:** projetos (`mz.toml`), executáveis independentes e uma extensão para o VS Code com cores, erros no editor e botão ▶.
+- **Pensada para quem fala português:** palavras-chave, funções e mensagens de erro em português.
 
-**Palavras-chave em português:** `funcao seja se senao enquanto para em retorna pare continua verdadeiro falso externo`, e os tipos `inteiro real logico texto vazio`. Exemplo: [mz/examples/portugues.mz](mz/examples/portugues.mz).
+```
+erro: '+' com tipos incompatíveis: int e float (converta com int()/float()/str())
+  --> prog.mz:3
+   3 |     let y = x + 2.5;
+```
 
-## Jogo: Cobra
+## Instalação
+
+Precisa do [Rust](https://rustup.rs).
 
 ```powershell
-cobra                              # depois de instalar
-cargo run --release -p jogo        # a partir do código
+git clone https://github.com/<utilizador>/mz-lang.git
+cd mz-lang
+
+# Windows
+powershell -ExecutionPolicy Bypass -File install.ps1
+
+# Linux / macOS
+sh install.sh
 ```
 
-Controlos: setas ou WASD para mover · P pausa · R recomeça · Q sai. Há também um jogo escrito em MZ: `mz run mz/examples/adivinha.mz`.
+Isto instala os comandos `mz` e `cobra` em `~/.mz/bin`. No Windows, também instala a extensão do VS Code. Depois, abre um terminal novo e confirma com `mz version`.
 
-## Estrutura
+> **Windows sem o C++ do Visual Studio?** Se aparecer `linker link.exe not found`, corre `rustup override set stable-x86_64-pc-windows-gnu` na pasta do repositório e volta a correr o instalador.
 
-```
-mz/src/lexer.rs      texto -> tokens
-mz/src/parser.rs     tokens -> árvore (AST)
-mz/src/compiler.rs   verificação de tipos + bytecode
-mz/src/vm.rs         máquina virtual
-mz/src/codegen.rs    tradução MZ -> Rust (modo nativo)
-mz/src/projeto.rs    mz.toml, extern fn, chamadas ao cargo
-mz/runtime/mz_rt.rs  runtime incluído no código Rust gerado
-mz/src/main.rs       ferramenta 'mz'
-vscode-mz/           extensão do VS Code (empacotar.ps1 gera o .vsix)
-jogo/src/main.rs     jogo Cobra (sem dependências)
+## Começar
+
+```powershell
+mz new meu_app
+cd meu_app
+mz run          # compila (nativo) e executa
+mz build        # gera meu_app.exe
 ```
 
-## Nota sobre o Windows
+Um ficheiro solto também funciona:
 
-Nesta máquina, o Visual Studio não tem o componente C++ (falta o `link.exe`). Por isso, o `rust-toolchain.toml` usa a toolchain **GNU** do Rust, e o instalador define `MZ_TOOLCHAIN` para que o modo nativo a use também. Se instalares o workload **"Desenvolvimento para desktop com C++"**, podes apagar o `rust-toolchain.toml` e a variável `MZ_TOOLCHAIN`.
+```powershell
+mz run ola.mz             # máquina virtual: arranca logo
+mz run ola.mz --nativo    # traduz para Rust e compila
+```
+
+## Velocidade
+
+fib(40), Windows 11, x86-64:
+
+| | Tempo |
+|---|---|
+| MZ (máquina virtual) | 13 300 ms |
+| MZ `--nativo` (verifica estouro de inteiros) | 535 ms |
+| MZ `--rapido` | **289 ms** |
+| Rust puro (`--release`) | **287 ms** |
+
+## Usar bibliotecas Rust
+
+```toml
+# mz.toml
+[dependencias]
+argon2 = "0.5"
+```
+
+```rust
+// src/nativo.rs
+pub fn maiusculas(s: &str) -> String { s.to_uppercase() }
+```
+
+```rust
+// src/main.mz
+extern fn maiusculas(s: str) -> str;
+
+fn main() {
+    print(maiusculas("olá, moçambique"));
+}
+```
+
+Os detalhes estão em [docs/rust.md](docs/rust.md).
+
+## Exemplos
+
+| | |
+|---|---|
+| [projetos/login](projetos/login) | **Sistema de login:** contas, senhas com Argon2, bloqueio após 3 tentativas |
+| [mz/examples/primos.mz](mz/examples/primos.mz) | Crivo de Eratóstenes com arrays |
+| [mz/examples/portugues.mz](mz/examples/portugues.mz) | Tudo escrito com palavras-chave em português |
+| [mz/examples/adivinha.mz](mz/examples/adivinha.mz) | Jogo de adivinhar o número |
+| [jogo/](jogo) | **Cobra:** jogo da cobrinha no terminal, em Rust |
+
+## Documentação
+
+- [Guia da linguagem](docs/guia.md): tipos, variáveis, funções, arrays, ciclos e funções embutidas
+- [Comandos](docs/comandos.md): `mz run`, `build`, `check`, `new`…
+- [Bibliotecas Rust e modo nativo](docs/rust.md)
+- [Como o compilador funciona](docs/arquitetura.md)
+- [Extensão do VS Code](vscode-mz/README.md)
+
+## Estado do projeto
+
+O MZ é jovem (versão 0.1). Já tem funções, recursão, `int`/`float`/`bool`/`str`, arrays, ciclos, ligação ao Rust e executáveis nativos.
+
+Ainda **não** tem:
+- estruturas ou classes;
+- mapas (dicionários);
+- importação entre ficheiros `.mz`;
+- variáveis globais;
+- closures.
+
+Esta é a lista de trabalho para as próximas versões, e contribuições são bem-vindas.
+
+## Licença
+
+[MIT](LICENSE)

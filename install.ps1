@@ -31,15 +31,14 @@ if (-not (($path -split ";") -contains $bin)) {
     Write-Host "Adicionado ao PATH: $bin  (abra um terminal novo)"
 }
 
-# Toolchain usada pelo modo nativo (mz run --nativo / projetos)
-$tcFile = Join-Path $root "rust-toolchain.toml"
-if (Test-Path $tcFile) {
-    $m = Select-String -Path $tcFile -Pattern 'channel\s*=\s*"([^"]+)"' | Select-Object -First 1
-    if ($m) {
-        $tc = $m.Matches[0].Groups[1].Value
-        [Environment]::SetEnvironmentVariable("MZ_TOOLCHAIN", $tc, "User")
-        Write-Host "MZ_TOOLCHAIN = $tc"
-    }
+# Se esta pasta usa a toolchain GNU (Windows sem o C++ do Visual Studio),
+# o modo nativo do mz tem de usar a mesma.
+Push-Location $root
+$tc = (rustup show active-toolchain 2>$null) -replace '\s.*$', ''
+Pop-Location
+if ($tc -match 'windows-gnu') {
+    [Environment]::SetEnvironmentVariable("MZ_TOOLCHAIN", $tc, "User")
+    Write-Host "MZ_TOOLCHAIN = $tc"
 }
 
 # Extensao do VS Code (.mz)

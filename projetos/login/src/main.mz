@@ -1,0 +1,187 @@
+// Sistema de login básico em MZ.
+//
+// A lógica (menus, validação, tentativas) está aqui, em MZ.
+// A criptografia (Argon2) e o ficheiro de utilizadores estão em Rust,
+// em src/nativo.rs, e são chamados com `extern fn`.
+
+extern fn ler_senha(pergunta: str) -> str;
+extern fn utilizador_existe(nome: str) -> bool;
+extern fn guardar_utilizador(nome: str, senha: str) -> bool;
+extern fn verificar_senha(nome: str, senha: str) -> bool;
+extern fn alterar_senha(nome: str, nova: str) -> bool;
+extern fn total_utilizadores() -> int;
+
+fn max_tentativas() -> int {
+    return 3;
+}
+
+// ---------- validação ----------
+
+fn contem(texto: str, c: str) -> bool {
+    for i in 0..len(texto) {
+        if texto[i] == c {
+            return true;
+        }
+    }
+    return false;
+}
+
+fn tem_algum(texto: str, grupo: str) -> bool {
+    for i in 0..len(texto) {
+        if contem(grupo, texto[i]) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Devolve "" se o nome for válido, ou a mensagem de erro.
+fn validar_nome(nome: str) -> str {
+    if len(nome) < 3 {
+        return "o nome precisa de pelo menos 3 caracteres";
+    }
+    if len(nome) > 20 {
+        return "o nome pode ter no máximo 20 caracteres";
+    }
+    let permitidos = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_";
+    for i in 0..len(nome) {
+        if !contem(permitidos, nome[i]) {
+            return "use só letras, números e _ (sem espaços nem acentos)";
+        }
+    }
+    return "";
+}
+
+// Devolve "" se a senha for aceitável, ou a mensagem de erro.
+fn validar_senha(senha: str, nome: str) -> str {
+    if len(senha) < 8 {
+        return "a senha precisa de pelo menos 8 caracteres";
+    }
+    if !tem_algum(senha, "0123456789") {
+        return "a senha precisa de pelo menos um número";
+    }
+    if !tem_algum(senha, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ") {
+        return "a senha precisa de pelo menos uma letra";
+    }
+    if senha == nome {
+        return "a senha não pode ser igual ao nome";
+    }
+    return "";
+}
+
+// Pede uma senha nova duas vezes. Devolve "" se falhar.
+fn pedir_senha_nova(nome: str) -> str {
+    let senha = ler_senha("Senha nova: ");
+    let erro = validar_senha(senha, nome);
+    if erro != "" {
+        print("✗", erro);
+        return "";
+    }
+    if ler_senha("Repita a senha: ") != senha {
+        print("✗ as senhas não coincidem");
+        return "";
+    }
+    return senha;
+}
+
+// ---------- ações ----------
+
+fn criar_conta() {
+    print("\n== Criar conta ==");
+    let nome = input("Nome de utilizador: ");
+    let erro = validar_nome(nome);
+    if erro != "" {
+        print("✗", erro);
+        return;
+    }
+    if utilizador_existe(nome) {
+        print("✗ esse nome já está a ser usado");
+        return;
+    }
+    let senha = pedir_senha_nova(nome);
+    if senha == "" {
+        return;
+    }
+    if guardar_utilizador(nome, senha) {
+        print("✓ conta criada! Já pode entrar.");
+    } else {
+        print("✗ não foi possível guardar a conta");
+    }
+}
+
+// Devolve o nome do utilizador autenticado, ou "".
+fn entrar() -> str {
+    print("\n== Entrar ==");
+    let nome = input("Nome de utilizador: ");
+    let mut tentativas = 0;
+    while tentativas < max_tentativas() {
+        let senha = ler_senha("Senha: ");
+        if verificar_senha(nome, senha) {
+            return nome;
+        }
+        tentativas += 1;
+        let restam = max_tentativas() - tentativas;
+        if restam > 0 {
+            // a mesma mensagem para nome ou senha errados: não revela quem existe
+            print("✗ nome ou senha errados. Tentativas restantes:", restam);
+        }
+    }
+    print("✗ demasiadas tentativas falhadas.");
+    return "";
+}
+
+fn mudar_senha(nome: str) {
+    if !verificar_senha(nome, ler_senha("Senha atual: ")) {
+        print("✗ senha atual errada");
+        return;
+    }
+    let nova = pedir_senha_nova(nome);
+    if nova == "" {
+        return;
+    }
+    if alterar_senha(nome, nova) {
+        print("✓ senha alterada");
+    } else {
+        print("✗ não foi possível alterar a senha");
+    }
+}
+
+fn sessao(nome: str) {
+    print("\n✓ Bem-vindo,", nome + "!");
+    while true {
+        print("\n[" + nome + "]  1) Alterar senha   2) Terminar sessão");
+        let op = input("> ");
+        if op == "1" {
+            mudar_senha(nome);
+        } else if op == "2" || op == "" {
+            print("Sessão terminada.");
+            return;
+        } else {
+            print("opção inválida");
+        }
+    }
+}
+
+fn main() {
+    print("╔════════════════════════════╗");
+    print("║   LOGIN · feito em MZ      ║");
+    print("╚════════════════════════════╝");
+    while true {
+        print("\nUtilizadores registados:", total_utilizadores());
+        print("1) Entrar   2) Criar conta   0) Sair");
+        let op = input("> ");
+        if op == "1" {
+            let utilizador = entrar();
+            if utilizador != "" {
+                sessao(utilizador);
+            }
+        } else if op == "2" {
+            criar_conta();
+        } else if op == "0" || op == "" {
+            print("Até logo!");
+            return;
+        } else {
+            print("opção inválida");
+        }
+    }
+}

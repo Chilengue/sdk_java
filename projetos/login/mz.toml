@@ -1,0 +1,9 @@
+[projeto]
+nome = "login"
+principal = "src/main.mz"
+verificar_estouro = true
+
+# Bibliotecas Rust usadas em src/nativo.rs
+[dependencias]
+argon2 = "0.5"                                          # hash seguro de senhas
+rand_core = { version = "0.6", features = ["getrandom"] }  # sal aleatório do sistema
